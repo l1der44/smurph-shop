@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SMURPH SHOP</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505;
+      --glass: rgba(16, 16, 16, 0.72);
+      --glass-strong: rgba(10, 10, 10, 0.88);
+      --border: rgba(255, 255, 255, 0.14);
+      --border-bright: rgba(255, 255, 255, 0.35);
+      --text: #f5f5f5;
+      --muted: #a3a3a3;
+      --accent: #ffffff;
+      --accent-text: #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 92px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ФОН З ТВОЄЮ КАРТИНКОЮ */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: url('bg.jpg') center top / cover no-repeat;
+      filter: contrast(1.08) brightness(0.42);
+      transform: scale(1.02);
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.88) 75%, #000 100%),
+        linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.65) 55%, #000 100%);
+    }
+
+    /* ХЕДЕР */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--glass-strong);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: url('bg.jpg') center 28% / cover no-repeat;
+      border: 1.5px solid var(--border-bright);
+      box-shadow: 0 0 12px rgba(255,255,255,0.18);
+    }
+
+    .brand-title {
+      font-family: 'Permanent Marker', cursive;
+      font-size: 20px;
+      letter-spacing: 1px;
+      color: #fff;
+      text-shadow: 0 0 12px rgba(255,255,255,0.35);
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .balance-pill {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border-bright);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      box-shadow: inset 0 0 10px rgba(255,255,255,0.08);
+    }
+
+    /* КОНТЕЙНЕР */
+    .container {
+      padding: 18px 16px;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .page {
+      display: none;
+      animation: pageIn 0.25s ease-out;
+    }
+    .page.active { display: block; }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-family: 'Permanent Marker', cursive;
+      font-size: 24px;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    /* КАРТКИ СКЛО */
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+
+    /* ПРОФІЛЬ */
+    .profile-hero {
+      text-align: center;
+      padding: 28px 18px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-hero::before {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(255,255,255,0.16) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: url('bg.jpg') center 28% / cover no-repeat;
+      border: 2.5px solid #fff;
+      box-shadow: 0 0 24px rgba(255,255,255,0.28);
+      position: relative;
+    }
+
+    .nick {
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+
+    .family-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #000;
+      background: #fff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .balance-box {
+      background: rgba(0,0,0,0.45);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 6px;
+    }
+
+    .balance-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: var(--muted);
+    }
+
+    .big-balance {
+      font-size: 38px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 18px rgba(255,255,255,0.3);
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    /* КНОПКИ */
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      background: var(--accent);
+      color: var(--accent-text);
+      transition: transform 0.12s, box-shadow 0.15s, opacity 0.15s;
+      box-shadow: 0 6px 20px rgba(255,255,255,0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active { transform: scale(0.97); opacity: 0.9; }
+
+    .btn-glass {
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      border: 1px solid var(--border-bright);
+      box-shadow: none;
+      margin-top: 10px;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-glass:active { background: rgba(255,255,255,0.14); }
+
+    /* МАГАЗИН */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .shop-item {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .shop-item:active { transform: scale(0.98); border-color: var(--border-bright); }
+
+    .shop-emoji {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .shop-name {
+      font-weight: 800;
+      font-size: 13.5px;
+      line-height: 1.3;
+      margin-bottom: 8px;
+      min-height: 36px;
+    }
+
+    .shop-price {
+      font-weight: 900;
+      font-size: 15px;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .shop-btn {
+      padding: 10px;
+      font-size: 12.5px;
+      border-radius: 10px;
+      box-shadow: none;
+    }
+
+    /* ФОРМА ЗВІТУ */
+    select, input[type="text"] {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      border: 1px solid var(--border-bright);
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 6px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    select option { background: #111; color: #fff; }
+
+    .upload-box {
+      border: 1.5px dashed rgba(255,255,255,0.35);
+      border-radius: 14px;
+      padding: 22px 14px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 16px;
+      background: rgba(0,0,0,0.4);
+      transition: background 0.15s;
+    }
+
+    .upload-box:active { background: rgba(255,255,255,0.08); }
+
+    .upload-box img {
+      max-width: 100%;
+      max-height: 190px;
+      border-radius: 10px;
+      margin-top: 10px;
+      display: none;
+      border: 1px solid var(--border-bright);
+    }
+
+    /* ПРАВИЛА */
+    .rule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .rule-row:last-child { border-bottom: none; }
+
+    .badge {
+      background: #fff;
+      color: #000;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      margin-left: 10px;
+    }
+
+    /* НИЖНЯ НАВІГАЦІЯ */
+    .bottom-nav {
+      position: fixed;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 30;
+      background: rgba(12, 12, 12, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-bright);
+      border-radius: 20px;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.75);
+      max-width: 476px;
+      margin: 0 auto;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+      padding: 4px 0;
+      border-radius: 12px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .nav-btn span.icon { font-size: 19px; line-height: 1.1; }
+    .nav-btn.active {
+      color: #fff;
+      background: rgba(255,255,255,0.12);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ФОНОВІ ШАРИ -->
+  <div class="bg-layer"></div>
+  <div class="bg-vignette"></div>
+
+  <!-- ВЕРХНЯ ПАНЕЛЬ -->
+  <div class="header">
+    <div class="brand">
+      <div class="brand-avatar"></div>
+      <div>
+        <div class="brand-title">SMURPH</div>
+        <div class="brand-sub">Family Shop</div>
+      </div>
+    </div>
+    <div class="balance-pill"><span id="headerBalance">0</span> б.</div>
+  </div>
+
+  <div class="container">
+
+    <!-- 1. ПРОФІЛЬ -->
+    <div id="page-profile" class="page active">
+      <div class="card profile-hero">
+        <div class="avatar"></div>
+        <div class="nick" id="userNick">Загрузка...</div>
+        <div class="family-tag">SMURPH FAMILY</div>
+
+        <div class="balance-box">
+          <div class="balance-label">Твой баланс</div>
+          <div class="big-balance"><span id="profileBalance">0</span> <span style="font-size:15px; color:#a3a3a3; font-weight:700;">б.</span></div>
+        </div>
+      </div>
+
+      <button class="btn" onclick="switchTab('report', document.querySelectorAll('.nav-btn')[1])">📸 Сдать отчёт</button>
+      <button class="btn btn-glass" onclick="switchTab('shop', document.querySelectorAll('.nav-btn')[2])">🛒 Открыть магазин</button>
+      <button class="btn btn-glass" onclick="openSupport()">💬 Поддержка / Модерация</button>
+    </div>
+
+    <!-- 2. ЗДАТИ ЗВІТ -->
+    <div id="page-report" class="page">
+      <div class="section-title">Сдать отчёт</div>
+      <div class="card">
+        <label class="muted">Выбери контент:</label>
+        <select id="eventSelect"></select>
+
+        <label class="muted">Скриншот подтверждения:</label>
+        <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+          <div id="uploadText" style="font-size:13.5px; font-weight:700;">📎 Нажми, чтобы прикрепить скрин</div>
+          <div class="muted" style="margin-top:4px;">JPG, PNG — до 10 МБ</div>
+          <img id="previewImg" alt="preview" />
+          <input type="file" id="fileInput" accept="image/*" hidden onchange="previewFile(event)" />
+        </div>
+
+        <button class="btn" onclick="submitReport()">Отправить на проверку</button>
+        <div class="muted" style="margin-top:10px; text-align:center;">
+          Заявка улетит модераторам SMURPH.
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. МАГАЗИН -->
+    <div id="page-shop" class="page">
+      <div class="section-title">Магазин наград</div>
+      <div class="shop-grid" id="shopGrid"></div>
+    </div>
+
+    <!-- 4. ПРАВИЛА -->
+    <div id="page-rules" class="page">
+      <div class="section-title">Система баллов</div>
+      <div class="card" id="rulesList"></div>
+      <button class="btn btn-glass" onclick="openSupport()">❓ Задать вопрос в поддержку</button>
+    </div>
+
+  </div>
+
+  <!-- НИЖНЄ МЕНЮ -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('profile', this)"><span class="icon">👤</span>Профиль</button>
+    <button class="nav-btn" onclick="switchTab('report', this)"><span class="icon">📸</span>Отчёт</button>
+    <button class="nav-btn" onclick="switchTab('shop', this)"><span class="icon">🛒</span>Магазин</button>
+    <button class="nav-btn" onclick="switchTab('rules', this)"><span class="icon">📋</span>Правила</button>
+    <button class="nav-btn" onclick="openSupport()"><span class="icon">💬</span>Чат</button>
+  </div>
+
+  <script>
+    const SUPPORT_USERNAME = "ТВОЙ_ЮЗЕРНЕЙМ_БЕЗ_СОБАЧКИ";
+    let userBalance = 0;
+
+    const EVENTS = [
+      { key: "drop", name: "Дроп (фулл 10 мин)", pts: 2 },
+      { key: "vzp", name: "VZP (не AFK, фулл метка)", pts: 2 },
+      { key: "vzh", name: "ВЗХ (фулл тайм)", pts: 4 },
+      { key: "island", name: "Точки / остров (до конца)", pts: 3 },
+      { key: "supply", name: "Участие в поставке", pts: 3 },
+      { key: "gv", name: "ГВ (3 разных скрина)", pts: 1 },
+      { key: "gsh", name: "ГШ", pts: 2 },
+      { key: "push_osoba", name: "Пуш титула (особы)", pts: 1 },
+      { key: "push_ft", name: "Пуш ФТ/ФЗ", pts: 2 },
+      { key: "flag", name: "Флаг / Вагонетки", pts: 2 },
+      { key: "train", name: "Ограбление поезда", pts: 2 },
+      { key: "black_market", name: "Черный рынок", pts: 1 }
+    ];
+
+    const SHOP = [
+      { key: "vip", emoji: "👑", name: "Platinum VIP (30 дней)", price: 400 },
+      { key: "spank", emoji: "💊", name: "Spank 100", price: 300 },
+      { key: "money", emoji: "💵", name: "50k Money", price: 220 },
+      { key: "cloth", emoji: "🧥", name: "Шмотка до 400k", price: 150 },
+      { key: "secret", emoji: "🎁", name: "Секретный приз", price: 400 },
+      { key: "case", emoji: "🎲", name: "Кейс на рандом", price: 100 },
+      { key: "three", emoji: "✨", name: "3 штучки", price: 70 }
+    ];
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const user = tg.initDataUnsafe?.user;
+      document.getElementById("userNick").innerText = user ? (user.first_name + (user.username ? ` (@${user.username})` : "")) : "Гость SMURPH";
+    } else {
+      document.getElementById("userNick").innerText = "Demo Игрок";
+    }
+
+    const params = new URLSearchParams(window.location.search);
+
+// 1. Підтягуємо баланс
+if (params.has("balance")) {
+  userBalance = parseInt(params.get("balance")) || 0;
+}
+document.getElementById("headerBalance").innerText = userBalance;
+document.getElementById("profileBalance").innerText = userBalance;
+
+// 2. Підтягуємо збережений нік + статік
+if (params.has("nick") && params.get("nick").trim() !== "") {
+  const savedNick = params.get("nick");
+  document.getElementById("userNick").innerText = savedNick;
+  document.getElementById("nickInput").value = savedNick;
+}
+
+    const selectEl = document.getElementById("eventSelect");
+    const rulesEl = document.getElementById("rulesList");
+    EVENTS.forEach(ev => {
+      selectEl.innerHTML += `<option value="${ev.key}">${ev.name} — ${ev.pts} б.</option>`;
+      rulesEl.innerHTML += `<div class="rule-row"><span>${ev.name}</span><span class="badge">+${ev.pts} б.</span></div>`;
+    });
+
+    const shopEl = document.getElementById("shopGrid");
+    SHOP.forEach(item => {
+      shopEl.innerHTML += `
+        <div class="shop-item">
+          <div>
+            <div class="shop-emoji">${item.emoji}</div>
+            <div class="shop-name">${item.name}</div>
+            <div class="shop-price">${item.price} б.</div>
+          </div>
+          <button class="btn shop-btn" onclick="buyItem('${item.key}', '${item.name}', ${item.price})">Купить</button>
+        </div>
+      `;
+    });
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById(`page-${tabName}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openSupport() {
+      const url = `https://t.me/${SUPPORT_USERNAME}`;
+      if (tg) tg.openTelegramLink(url);
+      else window.open(url, "_blank");
+    }
+
+    function previewFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = document.getElementById("previewImg");
+        img.src = e.target.result;
+        img.style.display = "block";
+        document.getElementById("uploadText").innerText = "✅ Скриншот выбран (нажми чтобы заменить)";
+      };
+      reader.readAsDataURL(file);
+    }
+
+   function submitReport() {
+  const evKey = selectEl.value;
+  const payload = JSON.stringify({ action: "report", event: evKey });
+  if (tg && tg.sendData) tg.sendData(payload);
+  else alert("Тестовый режим! Данные отчёта: " + payload);
+}
+
+    function buyItem(key, name, price) {
+      if (userBalance < price) return alert(`Недостаточно баллов! Нужно ${price}, у тебя ${userBalance}.`);
+      const payload = JSON.stringify({ action: "buy", item: key });
+      if (tg && tg.sendData) tg.sendData(payload);
+      else alert(`Тестовая покупка: ${name} за ${price} б.`);
+    }
+  </script>
+</body>
+</html>
